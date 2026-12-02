@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bit &amp; Base — Math to Your Taste</title>
+<style>
+  :root {
+    --bg: #070d14;
+    --panel: #0e1926;
+    --panel-2: #132233;
+    --border: #1e354d;
+    --cyan: #18d2ff;
+    --cyan-dim: rgba(24, 210, 255, 0.16);
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #eaf4ff;
+    --muted: #8aa5c2;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px 14px 64px;
+  }
+
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+
+  .brand-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--cyan);
+  }
+
+  .brand-tag {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .pro-pill {
+    background: var(--cyan);
+    color: #041018;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .pro-pill.active {
+    background: var(--green);
+    color: #05160b;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .stat-lbl {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .nav-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 4px;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 0 0 6px;
+  }
+
+  .card-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 12px;
+    line-height: 1.4;
+  }
+
+  .picker-box {
+    background: var(--panel-2);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .picker-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.92rem;
+  }
+
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--cyan);
+    color: #041018;
+    border-color: var(--cyan);
+  }
+
+  .btn-success {
+    background: var(--green);
+    color: #05160b;
+    border-color: var(--green);
+  }
+
+  .btn-amber {
+    background: var(--amber);
+    color: #160e02;
+    border-color: var(--amber);
+  }
+
+  .btn-sm {
+    padding: 6px 9px;
+    font-size: 0.76rem;
+  }
+
+  .track-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .track-item.featured {
+    border-color: var(--cyan);
+  }
+
+  .track-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .track-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--cyan-dim);
+    color: var(--cyan);
+  }
+
+  .level-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .drill-box {
+    background: var(--panel-2);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: none;
+  }
+
+  .feedback.ok {
+    display: block;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid var(--green);
+    color: #bbf7d0;
+  }
+
+  .feedback.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid var(--red);
+    color: #fecaca;
+  }
+
+  .chute-stage {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 10px 0;
+  }
+
+  canvas#chuteCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: #050a10;
+  }
+
+  .chute-readout {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .chute-cell {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 0.78rem;
+  }
+
+  .chute-bit {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-top: 2px;
+  }
+
+  .till-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .denom-btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* BRIDGE & CANDLE LAB STYLES */
+  .bridge-arena {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: stretch;
+    margin: 12px 0;
+  }
+
+  .bank-col {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bank-col.has-candle {
+    border-color: var(--amber);
+    box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.14);
+  }
+
+  .bank-hdr {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .candle-badge {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border: 1px solid var(--amber);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 0.68rem;
+  }
+
+  .bridge-span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+  }
+
+  .bridge-deck {
+    width: 44px;
+    height: 76px;
+    border-top: 3px dashed var(--amber);
+    border-bottom: 3px dashed var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--amber);
+    text-align: center;
+  }
+
+  .walker-chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 8px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .walker-chip.selected {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .walker-chip.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .log-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 12, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    padding: 18px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .plan-option {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .plan-option.selected {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-header">
+    <div>
+      <div class="brand-title">Bit &amp; Base</div>
+      <div class="brand-tag">Math to your taste</div>
+    </div>
+    <button class="pro-pill" id="proToggleBtn" onclick="openProModal()">Upgrade Pro</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-val" id="xpVal">0</div>
+      <div class="stat-lbl">XP</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="streakVal">1</div>
+      <div class="stat-lbl">Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="heartsVal">5</div>
+      <div class="stat-lbl">Hearts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="planVal">Free</div>
+      <div class="stat-lbl">Member</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="tab-tracks" onclick="switchTab('tracks')">Tracks</button>
+    <button class="nav-btn" id="tab-binary" onclick="switchTab('binary')">Binary</button>
+    <button class="nav-btn" id="tab-bridge" onclick="switchTab('bridge')">Bridge</button>
+    <button class="nav-btn" id="tab-cashier" onclick="switchTab('cashier')">Cashier</button>
+  </div>
+
+  <!-- TRACKS & MULTI-LEVEL DRILLS -->
+  <section id="view-tracks">
+    <div class="picker-box">
+      <div style="font-weight:800;font-size:0.95rem;">Choose Your Starting Math Track</div>
+      <div class="card-sub" style="margin-bottom:6px;">Pick the math language you want up front—switch anytime as your goals change.</div>
+      <div class="picker-row">
+        <select id="startingTrackSelect" style="flex:1;min-width:170px;"></select>
+        <button class="btn btn-primary" onclick="saveStartingTrack()">Set Track</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Full Course Menu (3 Levels Per Track)</div>
+      <div class="card-sub">Every track has Level 1 (Foundations), Level 2 (Speed &amp; Shortcuts), and Level 3 (Real-World Challenge).</div>
+      <div id="tracksContainer"></div>
+
+      <div class="drill-box" id="drillBox" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong id="drillHeader">Active Drill</strong>
+          <button class="btn btn-sm" onclick="closeDrill()">Close</button>
+        </div>
+        <p id="drillPrompt" style="margin:10px 0;font-size:0.98rem;font-weight:700;"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="drillAnswer" placeholder="Enter your answer..." style="flex:1;min-width:140px;" onkeydown="if(event.key==='Enter')checkDrill()">
+          <button class="btn btn-primary" onclick="checkDrill()">Check</button>
+          <button class="btn" onclick="showHint()">Pro Hint</button>
+        </div>
+        <div class="feedback" id="drillFeedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BINARY CHUTE LAB -->
+  <section id="view-binary" style="display:none;">
+    <div class="card">
+      <div class="card-title">Binary Chute Drop (16 • 8 • 4 • 2 • 1)</div>
+      <div class="card-sub">Watch a weighted ball roll across place-value chutes. If it fits, it drops in (1) and subtracts that weight; if not, it bounces past (0).</div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <label for="ballSlider" style="font-size:0.86rem;font-weight:700;">Weight (1–31): <span id="ballWeightLabel" style="color:var(--cyan);">22</span></label>
+        <input type="range" id="ballSlider" min="1" max="31" value="22" style="flex:1;" oninput="setBallWeight(this.value)">
+        <button class="btn btn-sm" onclick="randomBallWeight()">Random</button>
+      </div>
+
+      <div class="chute-stage">
+        <canvas id="chuteCanvas" width="360" height="190"></canvas>
+        <div class="chute-readout" id="chuteReadout"></div>
+        <div id="chuteStatus" style="margin-top:8px;font-size:0.84rem;color:var(--cyan);font-weight:700;">Ready: Ball weight 22</div>
+        <div id="chuteBinaryOut" style="margin-top:4px;font-size:0.9rem;font-weight:800;">5-Bit Binary: ----- (Sum: 0)</div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="runChuteBtn" onclick="startChuteRun()">Run Ball</button>
+        <button class="btn" onclick="stepChute()">Step Chute</button>
+        <button class="btn" onclick="resetChute()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIDGE & CANDLE TECH PUZZLE LAB -->
+  <section id="view-bridge" style="display:none;">
+    <div class="card">
+      <div class="card-title">Bridge &amp; Candle Optimization (Tech Puzzle)</div>
+      <div class="card-sub">Max <strong>2 walkers</strong> per crossing, moving at the <strong>slower walker's speed</strong>. The candle must travel with every trip. Get all 4 across within the optimal target!</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--panel-2);padding:10px;border-radius:10px;">
+        <div>
+          <div style="font-size:0.74rem;color:var(--muted);">LEVEL / SET</div>
+          <div id="bridgeSetTxt" style="font-size:0.98rem;font-weight:800;color:var(--cyan);">Classic [1, 2, 5, 10]</div>
+        </div>
+        <div>
+          <div style="font-size:0.74rem;color:var(--muted);">ELAPSED / TARGET</div>
+          <div style="font-size:1.05rem;font-weight:800;"><span id="bridgeTimeTxt" style="color:var(--green);">0</span> / <span id="bridgeTargetTxt" style="color:var(--amber);">17</span> min</div>
+        </div>
+      </div>
+
+      <div class="bridge-arena">
+        <div class="bank-col has-candle" id="leftBankCol">
+          <div class="bank-hdr">
+            <span>Start Bank</span>
+            <span class="candle-badge" id="leftCandleBadge">Candle</span>
+          </div>
+          <div id="leftWalkersList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="bridge-span">
+          <div class="bridge-deck" id="bridgeCostPreview">Select<br>1 or 2</div>
+          <button class="btn btn-amber btn-sm" onclick="crossBridge()">Cross →</button>
+        </div>
+
+        <div class="bank-col" id="rightBankCol">
+          <div class="bank-hdr">
+            <span>Goal Bank</span>
+            <span class="candle-badge" id="rightCandleBadge" style="display:none;">Candle</span>
+          </div>
+          <div id="rightWalkersList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="resetBridgePuzzle()">Reset Run</button>
+        <button class="btn btn-primary" onclick="loadClassicBridge()">Classic 17</button>
+        <button class="btn" onclick="generateRandomBridge()">Scramble New</button>
+        <button class="btn" onclick="autoSolveBridge()">Watch Optimal</button>
+      </div>
+
+      <div class="feedback" id="bridgeFeedback"></div>
+      <div class="log-box" id="bridgeLog">Crossing log: Ready to start.</div>
+    </div>
+  </section>
+
+  <!-- CASHIER TILL LAB -->
+  <section id="view-cashier" style="display:none;">
+    <div class="card">
+      <div class="card-title">Cashier Till &amp; Beat-Your-Best Timer</div>
+      <div class="card-sub">Build exact change without stacking extra coins/bills (e.g., 5 pennies = 1 nickel, 2 nickels = 1 dime, 4 quarters = $1.00).</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--panel-2);padding:10px;border-radius:10px;">
+        <div>
+          <div style="font-size:0.76rem;color:var(--muted);">CHANGE DUE</div>
+          <div id="targetChangeTxt" style="font-size:1.25rem;font-weight:800;color:var(--cyan);">$0.00</div>
+        </div>
+        <div>
+          <div style="font-size:0.76rem;color:var(--muted);">YOUR TILL</div>
+          <div id="currentTillTxt" style="font-size:1.25rem;font-weight:800;color:var(--green);">$0.00</div>
+        </div>
+        <div>
+          <div style="font-size:0.76rem;color:var(--muted);">TIMER / BEST</div>
+          <div style="font-size:0.95rem;font-weight:800;"><span id="tillTimerTxt">0.0s</span> • Best: <span id="bestTimeTxt">--</span></div>
+        </div>
+      </div>
+
+      <div class="till-grid" id="tillButtons"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="submitChange()">Submit Change</button>
+        <button class="btn" onclick="clearTill()">Clear Drawer</button>
+        <button class="btn" onclick="newChangeOrder()">New Order</button>
+      </div>
+
+      <div class="feedback" id="tillFeedback"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MEMBERSHIP MODAL -->
+<div class="modal-backdrop" id="proModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:var(--cyan);">Bit &amp; Base Pro Membership</h3>
+      <button class="btn btn-sm" onclick="closeProModal()">X</button>
+    </div>
+    <p class="card-sub" style="margin-top:8px;">Unlock unlimited step-by-step hints, 2x XP boosters, and full track progress sync.</p>
+
+    <div class="plan-option selected" id="planMonthly" onclick="selectPlan('monthly')">
+      <div style="display:flex;justify-content:space-between;font-weight:800;">
+        <span>Monthly Plan</span>
+        <span style="color:var(--cyan);">$12.14 / month</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Flexible month-to-month billing via Stripe.</div>
+    </div>
+
+    <div class="plan-option" id="planYearly" onclick="selectPlan('yearly')">
+      <div style="display:flex;justify-content:space-between;font-weight:800;">
+        <span>Annual Plan</span>
+        <span style="color:var(--green);">$120.00 / year</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Full year access (saves $25.68 vs. monthly).</div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="activateProDemo()">Activate Pro (Demo)</button>
+      <button class="btn" onclick="resetProDemo()">Set Free</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "bit_and_base_state_v2";
+
+const TRACKS = [
+  { id: "register", name: "Register & Cash Math", tag: "WORKFORCE", desc: "Counting change, till drawer rules, and fast cash math." },
+  { id: "ops", name: "Everyday Ops & Money", tag: "PRACTICAL", desc: "Discounts, tax, tips, hourly pay, and unit pricing." },
+  { id: "binary", name: "Binary, Logic & Tech Puzzles", tag: "TECH", desc: "Place-value weights, binary conversion, and optimization puzzles." },
+  { id: "cheats", name: "Cheat Code & Countries Math", tag: "GLOBAL", desc: "Line multiplication, 5-anchor grouping, and fast shortcuts." },
+  { id: "algebra", name: "Core Algebra", tag: "FOUNDATION", desc: "Order of operations, solving for x, and equations." },
+  { id: "geometry", name: "Geometry & Measurement", tag: "SPATIAL", desc: "Area, perimeter, angles, and practical measurements." },
+  { id: "fractions", name: "Fractions, Decimals & Ratios", tag: "CONVERSIONS", desc: "Fractions, percentages, ratios, and proportions." },
+  { id: "stats", name: "Stats & Probability", tag: "ANALYTICAL", desc: "Averages, medians, odds, and quick data checks." }
+];
+
+let state = {
+  xp: 0,
+  streak: 1,
+  hearts: 5,
+  isPro: false,
+  selectedPlan: "monthly",
+  startingTrack: "register",
+  completed: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign({}, state, parsed);
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  renderStats();
+}
+
+function renderStats() {
+  document.getElementById("xpVal").textContent = state.xp;
+  document.getElementById("streakVal").textContent = state.streak;
+  document.getElementById("heartsVal").textContent = state.hearts;
+  document.getElementById("planVal").textContent = state.isPro ? "Pro" : "Free";
+  const btn = document.getElementById("proToggleBtn");
+  if (state.isPro) {
+    btn.textContent = "Pro Active";
+    btn.classList.add("active");
+  } else {
+    btn.textContent = "Upgrade Pro";
+    btn.classList.remove("active");
+  }
+}
+
+function switchTab(tabName) {
+  ["tracks", "binary", "bridge", "cashier"].forEach(t => {
+    document.getElementById("view-" + t).style.display = (t === tabName) ? "block" : "none";
+    document.getElementById("tab-" + t).classList.toggle("active", t === tabName);
+  });
+  if (tabName === "binary") drawChuteScene();
+  if (tabName === "bridge") renderBridge();
+  if (tabName === "cashier" && targetChangeCents === 0) newChangeOrder();
+}
+
+function populateTrackPicker() {
+  const sel = document.getElementById("startingTrackSelect");
+  sel.innerHTML = "";
+  TRACKS.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t.id;
+    opt.textContent = t.name;
+    if (t.id === state.startingTrack) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function saveStartingTrack() {
+  state.startingTrack = document.getElementById("startingTrackSelect").value;
+  saveState();
+  renderTracks();
+}
+
+function renderTracks() {
+  const container = document.getElementById("tracksContainer");
+  container.innerHTML = "";
+  const ordered = [
+    ...TRACKS.filter(t => t.id === state.startingTrack),
+    ...TRACKS.filter(t => t.id !== state.startingTrack)
+  ];
+
+  ordered.forEach(track => {
+    const isStart = track.id === state.startingTrack;
+    const div = document.createElement("div");
+    div.className = "track-item" + (isStart ? " featured" : "");
+    let levelsHtml = "";
+    for (let lvl = 1; lvl <= 3; lvl++) {
+      const key = track.id + "_L" + lvl;
+      const doneCount = state.completed[key] || 0;
+      levelsHtml += `<button class="btn btn-sm" onclick="openDrill('${track.id}', ${lvl})">Lv ${lvl} (${doneCount}✓)</button>`;
+    }
+    div.innerHTML = `
+      <div class="track-top">
+        <div class="track-name">${track.name}${isStart ? " ★" : ""}</div>
+        <span class="badge">${track.tag}</span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">${track.desc}</div>
+      <div class="level-row">${levelsHtml}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* DRILL GENERATOR */
+let activeDrill = null;
+
+function generateProblem(trackId, level) {
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  if (trackId === "binary") {
+    if (level === 3) {
+      const speeds = [1, 2, 5, 10];
+      return {
+        prompt: `Bridge & Candle Puzzle: Walkers take [1, 2, 5, 10] min (max 2 per trip, slower speed rules). What is the minimum total minutes?`,
+        answer: "17",
+        hint: "Pair 5 & 10 together on one crossing so 5 hides behind 10 (2 + 1 + 10 + 2 + 2)."
+      };
+    }
+    const n = r(1, level === 1 ? 15 : 31);
+    return {
+      prompt: `Convert decimal ${n} into a 5-bit binary string (using 16, 8, 4, 2, 1):`,
+      answer: n.toString(2).padStart(5, "0"),
+      hint: `Check which place values (16, 8, 4, 2, 1) fit inside ${n}.`
+    };
+  }
+  if (trackId === "register") {
+    const price = r(1, 18) * 100 + r(1, 95);
+    const paid = (Math.floor(price / 500) + 1) * 500;
+    const diff = ((paid - price) / 100).toFixed(2);
+    return {
+      prompt: `Item costs $${(price / 100).toFixed(2)}. Customer pays $${(paid / 100).toFixed(2)}. Change due (e.g. 1.25):`,
+      answer: diff,
+      hint: `Count up from ${(price / 100).toFixed(2)} to ${(paid / 100).toFixed(2)}.`
+    };
+  }
+  if (trackId === "cheats") {
+    const a = r(11, 29);
+    const b = level === 1 ? 2 : r(2, 5);
+    return {
+      prompt: `Shortcut: double ${a} or group by 5s — what is ${a} × ${b}?`,
+      answer: String(a * b),
+      hint: `Split ${a} into tens and ones, multiply each by ${b}, and add.`
+    };
+  }
+  if (trackId === "algebra") {
+    const x = r(2, 12);
+    const m = r(2, 6);
+    const c = r(1, 15);
+    return {
+      prompt: `Solve for x: ${m}x + ${c} = ${m * x + c}`,
+      answer: String(x),
+      hint: `Subtract ${c} from ${m * x + c}, then divide by ${m}.`
+    };
+  }
+  if (trackId === "geometry") {
+    const w = r(3, 14);
+    const h = r(2, 10);
+    return {
+      prompt: `Find the area of a rectangle ${w} units wide by ${h} units tall:`,
+      answer: String(w * h),
+      hint: `Multiply width (${w}) by height (${h}).`
+    };
+  }
+  if (trackId === "fractions") {
+    const mult = r(2, 6);
+    return {
+      prompt: `Write 1/2 as a fraction with denominator ${2 * mult} (e.g. 3/6):`,
+      answer: `${mult}/${2 * mult}`,
+      hint: `Multiply top and bottom of 1/2 by ${mult}.`
+    };
+  }
+  if (trackId === "stats") {
+    const a = r(2, 10);
+    return {
+      prompt: `Find the mean (average) of ${a}, ${a + 2}, and ${a + 4}:`,
+      answer: String(a + 2),
+      hint: `Add the three evenly spaced numbers and divide by 3 (the middle value!).`
+    };
+  }
+  const base = r(20, 80);
+  const pct = level === 1 ? 10 : 25;
+  return {
+    prompt: `What is ${pct}% of ${base}?`,
+    answer: String((base * pct) / 100),
+    hint: `10% moves the decimal left 1 spot; 25% is one-fourth.`
+  };
+}
+
+function openDrill(trackId, level) {
+  const track = TRACKS.find(t => t.id === trackId);
+  const prob = generateProblem(trackId, level);
+  activeDrill = { trackId, level, prob };
+  document.getElementById("drillBox").style.display = "block";
+  document.getElementById("drillHeader").textContent = `${track.name} — Level ${level}`;
+  document.getElementById("drillPrompt").textContent = prob.prompt;
+  document.getElementById("drillAnswer").value = "";
+  const fb = document.getElementById("drillFeedback");
+  fb.className = "feedback";
+  fb.style.display = "none";
+  document.getElementById("drillBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeDrill() {
+  document.getElementById("drillBox").style.display = "none";
+  activeDrill = null;
+}
+
+function checkDrill() {
+  if (!activeDrill) return;
+  const guess = document.getElementById("drillAnswer").value.trim().toLowerCase();
+  const expected = activeDrill.prob.answer.trim().toLowerCase();
+  const fb = document.getElementById("drillFeedback");
+  if (guess === expected) {
+    const gain = state.isPro ? 20 : 10;
+    state.xp += gain;
+    const key = activeDrill.trackId + "_L" + activeDrill.level;
+    state.completed[key] = (state.completed[key] || 0) + 1;
+    saveState();
+    renderTracks();
+    fb.className = "feedback ok";
+    fb.textContent = `Correct! +${gain} XP earned.`;
+    activeDrill.prob = generateProblem(activeDrill.trackId, activeDrill.level);
+    document.getElementById("drillPrompt").textContent = activeDrill.prob.prompt;
+    document.getElementById("drillAnswer").value = "";
+  } else {
+    if (!state.isPro && state.hearts > 0) {
+      state.hearts -= 1;
+      saveState();
+    }
+    fb.className = "feedback err";
+    fb.textContent = `Not quite — expected ${activeDrill.prob.answer}.`;
+  }
+}
+
+function showHint() {
+  if (!activeDrill) return;
+  const fb = document.getElementById("drillFeedback");
+  fb.className = "feedback ok";
+  fb.textContent = state.isPro
+    ? `Pro Hint: ${activeDrill.prob.hint}`
+    : `Pro feature: Upgrade to Pro ($12.14/mo) for step-by-step hints.`;
+}
+
+/* BINARY CHUTE SIMULATION */
+const CHUTES = [16, 8, 4, 2, 1];
+let chuteState = {
+  targetWeight: 22,
+  remaining: 22,
+  index: 0,
+  bits: [null, null, null, null, null],
+  ballX: 36,
+  ballY: 28,
+  running: false,
+  animId: null
+};
+
+function setBallWeight(val) {
+  const n = Math.max(1, Math.min(31, parseInt(val, 10) || 1));
+  chuteState.targetWeight = n;
+  document.getElementById("ballWeightLabel").textContent = n;
+  resetChute();
+}
+
+function randomBallWeight() {
+  const n = Math.floor(Math.random() * 31) + 1;
+  document.getElementById("ballSlider").value = n;
+  setBallWeight(n);
+}
+
+function resetChute() {
+  if (chuteState.animId) cancelAnimationFrame(chuteState.animId);
+  chuteState.running = false;
+  chuteState.remaining = chuteState.targetWeight;
+  chuteState.index = 0;
+  chuteState.bits = [null, null, null, null, null];
+  chuteState.ballX = 36;
+  chuteState.ballY = 28;
+  document.getElementById("chuteStatus").textContent = `Ready: Ball weight ${chuteState.targetWeight}`;
+  updateChuteReadout();
+  drawChuteScene();
+}
+
+function updateChuteReadout() {
+  const box = document.getElementById("chuteReadout");
+  box.innerHTML = "";
+  CHUTES.forEach((w, idx) => {
+    const b = chuteState.bits[idx];
+    const cell = document.createElement("div");
+    cell.className = "chute-cell";
+    cell.innerHTML = `<div>${w}</div><div class="chute-bit">${b === null ? "-" : b}</div>`;
+    box.appendChild(cell);
+  });
+  const bitStr = chuteState.bits.map(b => b === null ? "-" : b).join("");
+  const sum = chuteState.bits.reduce((acc, b, i) => acc + (b === 1 ? CHUTES[i] : 0), 0);
+  document.getElementById("chuteBinaryOut").textContent = `5-Bit Binary: ${bitStr} (Sum: ${sum})`;
+}
+
+function stepChute() {
+  if (chuteState.index >= CHUTES.length) return;
+  const i = chuteState.index;
+  const weightVal = CHUTES[i];
+  const centerX = 56 + i * 62;
+
+  if (chuteState.remaining >= weightVal) {
+    chuteState.bits[i] = 1;
+    chuteState.remaining -= weightVal;
+    chuteState.ballX = centerX;
+    chuteState.ballY = 112;
+    document.getElementById("chuteStatus").textContent =
+      `${weightVal} fits! Dropped in (1). Leftover weight: ${chuteState.remaining}`;
+  } else {
+    chuteState.bits[i] = 0;
+    chuteState.ballX = centerX;
+    chuteState.ballY = 18;
+    document.getElementById("chuteStatus").textContent =
+      `${weightVal} is too heavy for ${chuteState.remaining}. Bounces over (0).`;
+  }
+
+  chuteState.index += 1;
+  updateChuteReadout();
+  drawChuteScene();
+
+  if (chuteState.index === CHUTES.length) {
+    state.xp += state.isPro ? 10 : 5;
+    saveState();
+  }
+}
+
+function startChuteRun() {
+  if (chuteState.index >= CHUTES.length) resetChute();
+  chuteState.running = true;
+  let lastStep = performance.now();
+
+  function tick(now) {
+    if (!chuteState.running) return;
+    if (now - lastStep >= 520) {
+      lastStep = now;
+      stepChute();
+      if (chuteState.index >= CHUTES.length) {
+        chuteState.running = false;
+        return;
+      }
+    }
+    chuteState.animId = requestAnimationFrame(tick);
+  }
+  chuteState.animId = requestAnimationFrame(tick);
+}
+
+function drawChuteScene() {
+  const canvas = document.getElementById("chuteCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#1e354d";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(16, 42);
+  ctx.lineTo(344, 42);
+  ctx.stroke();
+
+  CHUTES.forEach((val, i) => {
+    const x = 36 + i * 62;
+    ctx.strokeStyle = "#2b4c6f";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, 54, 40, 96);
+
+    ctx.fillStyle = "#8aa5c2";
+    ctx.font = "bold 12px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(String(val), x + 20, 168);
+
+    if (chuteState.bits[i] !== null) {
+      ctx.fillStyle = chuteState.bits[i] === 1 ? "#22c55e" : "#f59e0b";
+      ctx.font = "bold 14px system-ui";
+      ctx.fillText(String(chuteState.bits[i]), x + 20, 184);
+    }
+  });
+
+  ctx.beginPath();
+  ctx.arc(chuteState.ballX, chuteState.ballY, 15, 0, Math.PI * 2);
+  ctx.fillStyle = "#18d2ff";
+  ctx.fill();
+
+  ctx.fillStyle = "#041018";
+  ctx.font = "bold 12px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(chuteState.remaining), chuteState.ballX, chuteState.ballY);
+}
+
+/* BRIDGE & CANDLE TECH PUZZLE LAB */
+let bridgeState = {
+  speeds: [1, 2, 5, 10],
+  label: "Classic [1, 2, 5, 10]",
+  positions: ["L", "L", "L", "L"],
+  candle: "L",
+  selected: [],
+  elapsed: 0,
+  target: 17,
+  logs: [],
+  autoTimer: null
+};
+
+function calcOptimalBridge(speeds) {
+  const s = [...speeds].sort((a, b) => a - b);
+  const strat1 = s[0] + 3 * s[1] + s[3];
+  const strat2 = 2 * s[0] + s[1] + s[2] + s[3];
+  return Math.min(strat1, strat2);
+}
+
+function loadClassicBridge() {
+  bridgeState.speeds = [1, 2, 5, 10];
+  bridgeState.label = "Classic [1, 2, 5, 10]";
+  bridgeState.target = 17;
+  resetBridgePuzzle();
+}
+
+function generateRandomBridge() {
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const set = new Set();
+  set.add(r(1, 2));
+  while (set.size < 4) {
+    set.add(r(2, 14));
+  }
+  const arr = [...set].sort((a, b) => a - b);
+  bridgeState.speeds = arr;
+  bridgeState.label = `Scrambled [${arr.join(", ")}]`;
+  bridgeState.target = calcOptimalBridge(arr);
+  resetBridgePuzzle();
+}
+
+function resetBridgePuzzle() {
+  if (bridgeState.autoTimer) clearInterval(bridgeState.autoTimer);
+  bridgeState.positions = ["L", "L", "L", "L"];
+  bridgeState.candle = "L";
+  bridgeState.selected = [];
+  bridgeState.elapsed = 0;
+  bridgeState.logs = [];
+  const fb = document.getElementById("bridgeFeedback");
+  fb.className = "feedback";
+  fb.style.display = "none";
+  renderBridge();
+}
+
+function toggleWalkerSelect(idx) {
+  if (bridgeState.positions[idx] !== bridgeState.candle) return;
+  const pos = bridgeState.selected.indexOf(idx);
+  if (pos >= 0) {
+    bridgeState.selected.splice(pos, 1);
+  } else {
+    if (bridgeState.selected.length >= 2) {
+      bridgeState.selected.shift();
+    }
+    bridgeState.selected.push(idx);
+  }
+  renderBridge();
+}
+
+function crossBridge() {
+  const fb = document.getElementById("bridgeFeedback");
+  if (bridgeState.selected.length === 0) {
+    fb.className = "feedback err";
+    fb.textContent = "Select 1 or 2 walkers on the side with the candle first.";
+    return;
+  }
+
+  const fromSide = bridgeState.candle;
+  const toSide = fromSide === "L" ? "R" : "L";
+  const chosenSpeeds = bridgeState.selected.map(i => bridgeState.speeds[i]);
+  const tripCost = Math.max(...chosenSpeeds);
+
+  bridgeState.selected.forEach(i => {
+    bridgeState.positions[i] = toSide;
+  });
+  bridgeState.candle = toSide;
+  bridgeState.elapsed += tripCost;
+
+  const dirArrow = toSide === "R" ? "→" : "←";
+  bridgeState.logs.push(`${chosenSpeeds.join(" & ")}m ${dirArrow} (+${tripCost}m = ${bridgeState.elapsed}m)`);
+  bridgeState.selected = [];
+  fb.style.display = "none";
+
+  renderBridge();
+
+  if (bridgeState.positions.every(p => p === "R")) {
+    if (bridgeState.elapsed <= bridgeState.target) {
+      const gain = state.isPro ? 40 : 20;
+      state.xp += gain;
+      saveState();
+      fb.className = "feedback ok";
+      fb.textContent = `Solved in ${bridgeState.elapsed} min (Optimal: ${bridgeState.target} min)! +${gain} XP!`;
+    } else {
+      fb.className = "feedback err";
+      fb.textContent = `Everyone crossed in ${bridgeState.elapsed} min, but the optimal record is ${bridgeState.target} min. Try pairing the two slowest!`;
+    }
+  }
+}
+
+function autoSolveBridge() {
+  resetBridgePuzzle();
+  const s = bridgeState.speeds;
+  const strat1 = s[0] + 3 * s[1] + s[3];
+  const strat2 = 2 * s[0] + s[1] + s[2] + s[3];
+
+  const steps = (strat1 <= strat2)
+    ? [[0, 1], [0], [2, 3], [1], [0, 1]]
+    : [[0, 3], [0], [0, 2], [0], [0, 1]];
+
+  let stepIdx = 0;
+  bridgeState.autoTimer = setInterval(() => {
+    if (stepIdx >= steps.length) {
+      clearInterval(bridgeState.autoTimer);
+      return;
+    }
+    bridgeState.selected = [...steps[stepIdx]];
+    crossBridge();
+    stepIdx++;
+  }, 850);
+}
+
+function renderBridge() {
+  document.getElementById("bridgeSetTxt").textContent = bridgeState.label;
+  document.getElementById("bridgeTimeTxt").textContent = bridgeState.elapsed;
+  document.getElementById("bridgeTargetTxt").textContent = bridgeState.target;
+
+  const leftCol = document.getElementById("leftBankCol");
+  const rightCol = document.getElementById("rightBankCol");
+  leftCol.classList.toggle("has-candle", bridgeState.candle === "L");
+  rightCol.classList.toggle("has-candle", bridgeState.candle === "R");
+  document.getElementById("leftCandleBadge").style.display = bridgeState.candle === "L" ? "inline-block" : "none";
+  document.getElementById("rightCandleBadge").style.display = bridgeState.candle === "R" ? "inline-block" : "none";
+
+  const leftList = document.getElementById("leftWalkersList");
+  const rightList = document.getElementById("rightWalkersList");
+  leftList.innerHTML = "";
+  rightList.innerHTML = "";
+
+  bridgeState.speeds.forEach((spd, idx) => {
+    const side = bridgeState.positions[idx];
+    const canPick = side === bridgeState.candle;
+    const isSel = bridgeState.selected.includes(idx);
+
+    const btn = document.createElement("button");
+    btn.className = "walker-chip" + (isSel ? " selected" : "") + (!canPick ? " disabled" : "");
+    btn.onclick = () => toggleWalkerSelect(idx);
+    btn.innerHTML = `<span>Walker ${idx + 1}</span><span>${spd}m</span>`;
+
+    if (side === "L") leftList.appendChild(btn);
+    else rightList.appendChild(btn);
+  });
+
+  const preview = document.getElementById("bridgeCostPreview");
+  if (bridgeState.selected.length > 0) {
+    const cost = Math.max(...bridgeState.selected.map(i => bridgeState.speeds[i]));
+    preview.innerHTML = `+${cost} min<br>${bridgeState.candle === "L" ? "Right →" : "← Left"}`;
+  } else {
+    preview.innerHTML = "Select<br>1 or 2";
+  }
+
+  const logBox = document.getElementById("bridgeLog");
+  logBox.innerHTML = bridgeState.logs.length
+    ? bridgeState.logs.map((l, i) => `<div>${i + 1}. ${l}</div>`).join("")
+    : "Crossing log: Tap 1 or 2 walkers on the candle's side, then tap Cross.";
+}
+
+/* CASHIER TILL LAB */
+const DENOMS = [
+  { label: "1¢ Penny", cents: 1 },
+  { label: "5¢ Nickel", cents: 5 },
+  { label: "10¢ Dime", cents: 10 },
+  { label: "25¢ Quarter", cents: 25 },
+  { label: "$1 Bill", cents: 100 },
+  { label: "$5 Bill", cents: 500 }
+];
+
+let targetChangeCents = 0;
+let tillCounts = {};
+let timerStart = 0;
+let timerInterval = null;
+let bestTimeSec = null;
+
+function renderTillButtons() {
+  const wrap = document.getElementById("tillButtons");
+  wrap.innerHTML = "";
+  DENOMS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "denom-btn";
+    btn.id = "denom_" + d.cents;
+    btn.onclick = () => addDenom(d.cents, d.label);
+    btn.innerHTML = `<span>${d.label}</span><span id="cnt_${d.cents}" style="color:var(--cyan);">0</span>`;
+    wrap.appendChild(btn);
+  });
+}
+
+function newChangeOrder() {
+  targetChangeCents = Math.floor(Math.random() * 185) + 16;
+  clearTill(true);
+  document.getElementById("targetChangeTxt").textContent = "$" + (targetChangeCents / 100).toFixed(2);
+  const fb = document.getElementById("tillFeedback");
+  fb.className = "feedback";
+  fb.style.display = "none";
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerStart = performance.now();
+  timerInterval = setInterval(() => {
+    const sec = ((performance.now() - timerStart) / 1000).toFixed(1);
+    document.getElementById("tillTimerTxt").textContent = sec + "s";
+  }, 100);
+}
+
+function clearTill(keepFeedback) {
+  tillCounts = { 1: 0, 5: 0, 10: 0, 25: 0, 100: 0, 500: 0 };
+  updateTillDisplay();
+  if (!keepFeedback) {
+    const fb = document.getElementById("tillFeedback");
+    fb.className = "feedback";
+    fb.style.display = "none";
+  }
+}
+
+function addDenom(cents, label) {
+  const fb = document.getElementById("tillFeedback");
+  tillCounts[cents] = (tillCounts[cents] || 0) + 1;
+
+  if (cents === 1 && tillCounts[1] >= 5) {
+    tillCounts[1] -= 1;
+    fb.className = "feedback err";
+    fb.textContent = "Drawer rule: Don't stack 5 pennies—trade 5 pennies for 1 nickel (5¢)!";
+    updateTillDisplay();
+    return;
+  }
+  if (cents === 5 && tillCounts[5] >= 2) {
+    tillCounts[5] -= 1;
+    fb.className = "feedback err";
+    fb.textContent = "Drawer rule: Don't stack 2 nickels—trade 2 nickels for 1 dime (10¢)!";
+    updateTillDisplay();
+    return;
+  }
+  if (cents === 25 && tillCounts[25] >= 4) {
+    tillCounts[25] -= 1;
+    fb.className = "feedback err";
+    fb.textContent = "Drawer rule: 4 quarters = $1.00—use a $1 bill instead!";
+    updateTillDisplay();
+    return;
+  }
+
+  fb.style.display = "none";
+  updateTillDisplay();
+}
+
+function updateTillDisplay() {
+  let total = 0;
+  DENOMS.forEach(d => {
+    const c = tillCounts[d.cents] || 0;
+    total += c * d.cents;
+    const el = document.getElementById("cnt_" + d.cents);
+    if (el) el.textContent = String(c);
+  });
+  document.getElementById("currentTillTxt").textContent = "$" + (total / 100).toFixed(2);
+}
+
+function submitChange() {
+  let total = 0;
+  DENOMS.forEach(d => { total += (tillCounts[d.cents] || 0) * d.cents; });
+  const fb = document.getElementById("tillFeedback");
+
+  if (total === targetChangeCents) {
+    if (timerInterval) clearInterval(timerInterval);
+    const elapsed = parseFloat(((performance.now() - timerStart) / 1000).toFixed(1));
+    if (bestTimeSec === null || elapsed < bestTimeSec) {
+      bestTimeSec = elapsed;
+      document.getElementById("bestTimeTxt").textContent = bestTimeSec.toFixed(1) + "s";
+    }
+    const gain = state.isPro ? 30 : 15;
+    state.xp += gain;
+    saveState();
+    fb.className = "feedback ok";
+    fb.textContent = `Exact change in ${elapsed.toFixed(1)}s! +${gain} XP.`;
+  } else {
+    fb.className = "feedback err";
+    fb.textContent = `Till is $${(total / 100).toFixed(2)}, change due is $${(targetChangeCents / 100).toFixed(2)}.`;
+  }
+}
+
+/* PRO MODAL */
+function openProModal() {
+  document.getElementById("proModal").classList.add("open");
+}
+
+function closeProModal() {
+  document.getElementById("proModal").classList.remove("open");
+}
+
+function selectPlan(plan) {
+  state.selectedPlan = plan;
+  document.getElementById("planMonthly").classList.toggle("selected", plan === "monthly");
+  document.getElementById("planYearly").classList.toggle("selected", plan === "yearly");
+  saveState();
+}
+
+function activateProDemo() {
+  state.isPro = true;
+  saveState();
+  closeProModal();
+}
+
+function resetProDemo() {
+  state.isPro = false;
+  saveState();
+  closeProModal();
+}
+
+/* INIT */
+loadState();
+renderStats();
+populateTrackPicker();
+renderTracks();
+renderTillButtons();
+resetChute();
+loadClassicBridge();
+newChangeOrder();
+</script>
+</body>
+</html>
